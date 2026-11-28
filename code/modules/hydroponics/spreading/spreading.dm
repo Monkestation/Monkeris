@@ -55,7 +55,7 @@
 		SSplants.remove_plant(src)
 	for(var/obj/effect/plant/neighbor in range(1,src))
 		SSplants.add_plant(neighbor)
-	if(seed.type == /datum/seed/mushroom/maintshroom)
+	if(istype(seed, /datum/seed/mushroom/maintshroom))
 		GLOB.all_maintshrooms -= src
 	. = ..()
 
@@ -93,7 +93,7 @@
 		growth_threshold = max_health/VINE_GROWTH_STAGES
 		icon = 'icons/obj/hydroponics_vines.dmi'
 		growth_type = 2 // Vines by default.
-		if(seed.type == /datum/seed/mushroom/maintshroom)
+		if(istype(seed, /datum/seed/mushroom/maintshroom))
 			growth_type = 0 // this is maintshroom
 			density = FALSE
 			GLOB.all_maintshrooms += src
@@ -121,8 +121,8 @@
 		max_growth-- //Ensure some variation in final sprite, makes the carpet of crap look less wonky.
 
 	mature_time = world.time + seed.get_trait(TRAIT_MATURATION) + 15 //prevent vines from maturing until at least a few seconds after they've been created.
-	spread_chance = seed.get_trait(TRAIT_POTENCY)
-	spread_distance = ((growth_type>0) ? round(spread_chance) : round(spread_chance*0.5))
+	spread_chance = (seed.get_trait(TRAIT_POTENCY) / 2)
+	spread_distance = ((growth_type>0) ? round(spread_chance) : round(spread_chance*0.5)) / 1.5
 	update_icon()
 
 	if(seed.get_trait(TRAIT_CHEMS) > 0)

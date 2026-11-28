@@ -28,8 +28,6 @@
 	if(!. || !client)
 		return FALSE
 
-	if(join_motd)
-		to_chat(src, "<div class='motd'>[join_motd]</div>")
 	to_chat(src, "<div class='info'>Round ID: <div class='danger'>[GLOB.round_id]</div></div>")
 
 	var/spc = CONFIG_GET(number/soft_popcap)
@@ -42,8 +40,7 @@
 
 	new_player_panel()
 
-	if (SSticker.state != GAME_STATE_STARTUP)
-		GLOB.lobbyScreen.play_music(client)
+	GLOB.lobbyScreen.play_music(client)
 	GLOB.lobbyScreen.show_titlescreen(client)
 
 	if(GLOB.admin_notice)

@@ -8,7 +8,7 @@
 
 	return
 
-/mob/living/proc/flash(duration = 0, drop_items = FALSE, doblind = FALSE, doblurry = FALSE)
+/mob/living/proc/flash(duration = 0, drop_items = FALSE, doblind = FALSE, doblurry = FALSE, dohaze = FALSE)
 	if(blinded)
 		return
 	if (HUDtech.Find("flash"))
@@ -19,8 +19,9 @@
 		if(doblind)
 			eye_blind += duration
 		if(doblurry)
-			eye_blurry += duration
-
+			eye_blurry += duration / 2
+		if(dohaze)
+			eye_hazy += duration / 4
 
 //mob verbs are faster than object verbs. See above.
 /mob/living/pointed(atom/A as mob|obj|turf in view())
@@ -764,7 +765,7 @@ default behaviour is:
 
 /mob/living/reset_layer()
 	if(hiding)
-		set_plane(HIDING_MOB_PLANE)
+		set_plane(LYING_MOB_PLANE)
 		layer = HIDING_MOB_LAYER
 	else
 		..()
@@ -873,9 +874,8 @@ default behaviour is:
 
 	generate_static_overlay()
 	for(var/mob/observer/eye/angel/A in GLOB.player_list)
-		if(A)
-			A.static_overlays |= static_overlay
-			A.client.images |= static_overlay
+		A.static_overlays |= static_overlay
+		A.client?.images |= static_overlay
 	var/turf/T = get_turf(src)
 	if(T)
 		update_z(T.z)

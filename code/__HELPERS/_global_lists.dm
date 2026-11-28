@@ -113,7 +113,7 @@ GLOBAL_LIST_EMPTY_TYPED(world_uplinks, /obj/item/device/uplink)
 GLOBAL_LIST_EMPTY_TYPED(krabin_linked, /mob/living/carbon/human)
 
 // Announcer intercom, because too much stuff creates an intercom for one message then hard del()s it.
-GLOBAL_DATUM(announcer, /obj/item/device/radio/intercom)
+GLOBAL_DATUM_INIT(announcer, /obj/item/device/radio/intercom, new())
 
 GLOBAL_LIST_EMPTY(lastsignalers) // Keeps last 100 signals here in format: "[src] used \ref[src] @ location [src.loc]: [freq]/[code]"
 
@@ -338,7 +338,7 @@ GLOBAL_LIST_INIT(scary_sounds, list(
 		GLOB.mannequins_[ckey] = new/mob/living/carbon/human/dummy/mannequin()
 	. = GLOB.mannequins_[ckey]
 
-var/global/list/severity_to_string = list("[EVENT_LEVEL_MUNDANE]" = "Mundane", "[EVENT_LEVEL_MODERATE]" = "Moderate", "[EVENT_LEVEL_MAJOR]" = "Major", "[EVENT_LEVEL_ROLESET]" = "Roleset","[EVENT_LEVEL_ECONOMY]" = "Economy")
+var/global/list/severity_to_string = list("[EVENT_LEVEL_MUNDANE]" = "Mundane", "[EVENT_LEVEL_MODERATE]" = "Moderate", "[EVENT_LEVEL_MAJOR]" = "Major", "[EVENT_LEVEL_ROLESET]" = "Roleset", "[EVENT_LEVEL_WEATHER]" = "Weather", "[EVENT_LEVEL_ECONOMY]" = "Economy")
 
 
 

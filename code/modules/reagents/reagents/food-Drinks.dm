@@ -49,6 +49,18 @@
 
 	apply_sanity_effect(M, effect_multiplier)
 
+/datum/reagent/organic/nutriment/slop
+	name = "Slop"
+	id = "slop"
+	description = "What is this, some kind of filler?"
+	taste_description = "cheap filler"
+	color = "#f18b8b"
+	sanity_gain_ingest = -0.1
+	taste_tag = list(TASTE_SLIMEY)
+	addiction_chance = 20
+	addiction_threshold = 20
+	withdrawal_threshold = 5
+
 /datum/reagent/organic/nutriment/glucose
 	name = "Glucose"
 	id = "glucose"
@@ -332,13 +344,12 @@
 		protection = list(M.wear_mask)
 
 	for(var/obj/item/I in protection)
-		if(I)
-			if(I.body_parts_covered & EYES)
-				eyes_covered = 1
-				eye_protection = I.name
-			if((I.body_parts_covered & FACE) && !(I.item_flags & FLEXIBLEMATERIAL))
-				mouth_covered = 1
-				face_protection = I.name
+		if(I.body_parts_covered & EYES)
+			eyes_covered = 1
+			eye_protection = I.name
+		if((I.body_parts_covered & FACE) && !(I.item_flags & FLEXIBLEMATERIAL))
+			mouth_covered = 1
+			face_protection = I.name
 
 	var/message
 	if(eyes_covered)

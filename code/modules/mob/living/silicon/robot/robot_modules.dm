@@ -182,13 +182,6 @@ var/global/list/robot_modules = list(
 	for(var/datum/matter_synth/T in synths)
 		T.add_charge(T.recharge_rate * rate)
 
-/obj/item/robot_module/proc/rebuild()//Rebuilds the list so it's possible to add/remove items from the module
-	var/list/temp_list = modules
-	modules = list()
-	for(var/obj/O in temp_list)
-		if(O)
-			modules += O
-
 /obj/item/robot_module/proc/add_languages(mob/living/silicon/robot/R)
 	// Stores the languages as they were before receiving the module, and whether they could be synthezized.
 	for(var/datum/language/language_datum in R.languages)
@@ -1001,7 +994,7 @@ var/global/list/robot_modules = list(
 	src.modules += new /obj/item/device/flash(src)
 	src.modules += new /obj/item/borg/sight/thermal(src)
 	src.modules += new /obj/item/melee/energy/sword(src)
-	//Todo, replace these with suitable weapons from eris
+	//Todo, replace these with suitable weapons from Theseus
 	//src.modules += new /obj/item/gun/energy/mountedsmg(src)
 	//src.modules += new /obj/item/gun/energy/net/mounted(src)
 	//src.modules += new /obj/item/gun/projectile/shotgun/pump/grenade/cyborg(src)

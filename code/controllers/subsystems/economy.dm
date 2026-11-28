@@ -5,14 +5,11 @@
 */
 SUBSYSTEM_DEF(economy)
 	name = "Economy"
-	init_order = INIT_ORDER_LATELOAD
+	flags = SS_NO_INIT
 
 	wait = 300 //Ticks once per 30 seconds
 	var/payday_interval = 30 MINUTES
 	var/next_payday = 30 MINUTES
-
-/datum/controller/subsystem/economy/Initialize()
-	.=..()
 
 /datum/controller/subsystem/economy/fire()
 	if (world.time >= next_payday)
@@ -49,7 +46,7 @@ SUBSYSTEM_DEF(economy)
 		else
 			var/datum/money_account/EA = get_account(ED.account_number)
 			if(amount_to_pay <= EA.money)
-				transfer_funds(EA, A, "Payroll Funding", "CEV Eris payroll system", amount_to_pay)
+				transfer_funds(EA, A, "Payroll Funding", "CEV Theseus payroll system", amount_to_pay)
 				paid_internal += amount_to_pay
 				ED.total_debt -= A.debt
 				A.debt = 0
@@ -71,7 +68,7 @@ SUBSYSTEM_DEF(economy)
 		var/datum/computer_file/report/crew_record/R = get_crewmember_record(A.owner_name)
 
 		if(amount_to_pay <= EA.money)
-			transfer_funds(EA, A, "Payroll Funding", "CEV Eris payroll system", amount_to_pay)
+			transfer_funds(EA, A, "Payroll Funding", "CEV Theseus payroll system", amount_to_pay)
 			paid_internal += amount_to_pay
 			ED.total_debt -= A.debt
 			A.debt = 0

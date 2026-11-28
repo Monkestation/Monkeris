@@ -66,7 +66,7 @@ SUBSYSTEM_DEF(explosions)
 	available_hash_lists = new /list(SPARE_HASH_LISTS)
 	for(var/i = 1,i <= SPARE_HASH_LISTS,i++)
 		available_hash_lists[i] = new /list(HASH_MODULO)
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/explosions/proc/retrieveHashList()
 	var/i = length(SSexplosions.available_hash_lists) + 1
@@ -204,7 +204,7 @@ SUBSYSTEM_DEF(explosions)
 		if(thing.simulated)
 			power_reduction += thing.explosion_act(target_power, handler)
 			if(!QDELETED(thing) && isobj(thing) && !thing.anchored)
-				thing.throw_at(get_turf_away_from_target_simple(src, islist(handler.epicenter) ? handler.epicenter[1] : handler.epicenter), round(target_power / 30))
+				thing.throw_at(get_turf_away_from_target_simple(src, islist(handler.epicenter) ? (astype(handler.epicenter, /list))[1] : handler.epicenter), round(target_power / 30))
 	var/turf/to_propagate = GetAbove(src)
 	if(to_propagate && target_power - EXPLOSION_ZTRANSFER_MINIMUM_THRESHOLD > EXPLOSION_ZTRANSFER_MINIMUM_THRESHOLD)
 		to_propagate.take_damage(target_power - EXPLOSION_ZTRANSFER_MINIMUM_THRESHOLD, BLAST)

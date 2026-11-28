@@ -61,7 +61,7 @@ var/list/ai_verbs_default = list(
 							NETWORK_COMMAND,
 							NETWORK_ENGINE,
 							NETWORK_ENGINEERING,
-							NETWORK_CEV_ERIS,
+							NETWORK_CEV_THESEUS,
 							NETWORK_MINE,
 							NETWORK_PRISON,
 							NETWORK_MEDICAL,
@@ -115,7 +115,7 @@ var/list/ai_verbs_default = list(
 	// Stored when on login and used for custom login out behaviur. Needed for proper removal of click handlers.
 	var/client/old_client
 
-	defaultHUD = "Eris"
+	defaultHUD = "Theseus"
 
 /mob/living/silicon/ai/proc/add_ai_verbs()
 	add_verb(src, ai_verbs_default)
@@ -411,6 +411,13 @@ var/list/ai_verbs_default = list(
 	..()
 
 /mob/living/silicon/ai/Topic(href, href_list)
+	if(href_list["view_laws"] && isobserver(usr))
+		var/mob/observer/ghost/G = usr
+		var/turf/T = get_turf(src)
+		if(T)
+			G.forceMove(T)
+		laws.show_laws(G)
+		return
 	if(usr != src)
 		return
 	if(..())
@@ -784,7 +791,7 @@ var/list/ai_verbs_default = list(
 		mind.active = 0 // We want to transfer the key manually
 		mind.transfer_to(bound_drone) // Transfer mind to drone
 		bound_drone.laws = laws // Resync laws in case they have been changed
-		bound_drone.key = key // Manually transfer the key to log them in
+		bound_drone.PossessByPlayer(key)
 
 /mob/living/silicon/ai/proc/destroy_drone()
 	if(bound_drone)

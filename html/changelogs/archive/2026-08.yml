@@ -1,0 +1,40 @@
+2026-08-08:
+  AltHit:
+  - rscdel: Removed nothing event
+  - rscdel: Removed old spacevines
+  - rscdel: Removed wallrot
+  - rscadd: Added separate pool of points for space weather
+  - tweak: Changed sizes of event pools
+  - tweak: Changed prices of several events
+  - bugfix: Fixed incorrect event prices that prevented some events from spawning
+  - bugfix: Fixed incorrect event points refunding
+  - tweak: Reweighed some events according to new prices
+  - rscadd: Added new message variations for space graveyard
+  - tweak: Space weather can now appear more than once per round
+  - tweak: Added space weather rotation system to minimize repetitions
+  - tweak: Changed event spawn proc to handle spawning several event at once
+  - bugfix: Fixed storyteller point gain variation to be more random as it was supposed
+      to be
+  - tweak: Lowered delay between scheduling event and spawning it
+  - rscdel: Removed old event variation system because it stopped events from happening
+      after several hours in the round
+  Gooboi-2:
+  - imageadd: new .60 barrel sprite for modular boltguns, new heavy scope sprite for
+      boltguns and battle rifles, improved bolt sprite for .60 cal modular boltguns.
+  - imagedel: old modular boltgun .60 barrel sprites, heavy scope, and heavy bolt
+      sprite.
+  HOTLINE:
+  - bugfix: Onestar Ruin mob spawns
+  - tweak: Onestar Mob typepaths
+  Sun-Soaked:
+  - balance: nerfs the spread and max spread distance of floor flora
+  - code_imp: reduces the tick rate of ssplants
+2026-08-10:
+  HOTLINE:
+  - rscadd: CE_MUSIC
+  - rscadd: Procedural music fade-in/out
+2026-08-23:
+  Mycah142:
+  - tweak: User facing instances of CEV Eris to CEV Theseus
+  flleeppyy:
+  - soundadd: Added "REACH OUT" by T87-Sulfurhead to lobby tracks.

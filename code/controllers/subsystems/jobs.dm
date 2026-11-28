@@ -70,7 +70,7 @@ SUBSYSTEM_DEF(job)
 	if(!length(occupations))
 		SetupOccupations()
 		LoadJobs("config/jobs.txt")
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/job/fire(resumed)
 	for(var/key in queries_by_key)
@@ -141,7 +141,7 @@ SUBSYSTEM_DEF(job)
 /datum/controller/subsystem/job/proc/JobDebug(message)
 	log_job_debug(message)
 
-/datum/controller/subsystem/job/proc/SetupOccupations(faction = "CEV Eris")
+/datum/controller/subsystem/job/proc/SetupOccupations(faction = "CEV Theseus")
 	occupations.Cut()
 	occupations_by_name.Cut()
 	occupations_by_type.Cut()
@@ -267,9 +267,6 @@ SUBSYSTEM_DEF(job)
 /datum/controller/subsystem/job/proc/GiveRandomJob(mob/new_player/player)
 	Debug("GRJ Giving random job, Player: [player]")
 	for(var/datum/job/job in shuffle(occupations))
-		if(!job)
-			continue
-
 		if(job.minimum_character_age && (player.client.prefs.age < job.minimum_character_age))
 			continue
 
@@ -538,7 +535,6 @@ SUBSYSTEM_DEF(job)
 	var/alt_title = null
 	if(H.mind)
 		H.mind.assigned_role = rank
-		SSinactivity_and_job_tracking.on_job_spawn(H, H.client.ckey)
 	//	alt_title = H.mind.role_alt_title
 
 		switch(rank)
@@ -812,7 +808,7 @@ SUBSYSTEM_DEF(job)
 // 	htmlContent += {"
 // 		</ul>"}
 
-// 	usr << browse(HTML_SKELETON_TITLE("Registered playtimes onboard CEV ERIS", htmlContent), "window=playtimes;file=playtimes;display=1; size=300x300;border=0;can_close=1; can_resize=1;can_minimize=1;titlebar=1" )
+// 	usr << browse(HTML_SKELETON_TITLE("Registered playtimes onboard CEV Theseus", htmlContent), "window=playtimes;file=playtimes;display=1; size=300x300;border=0;can_close=1; can_resize=1;can_minimize=1;titlebar=1" )
 
 // #define OPTION_MYSELF "Myself"
 // #define OPTION_SOMEONEELSE "Another player"

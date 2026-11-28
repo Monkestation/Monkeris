@@ -1,5 +1,5 @@
 /*
-	The migration subsystem handles burrows and the movement of various NPC mobs aboard Eris.
+	The migration subsystem handles burrows and the movement of various NPC mobs aboard Theseus.
 
 	It allows mobs to move between burrows, dispatches reinforcements to distress calls from mobs under attack,
 	and keeps track of all the burrows, negating any need for them to process individually most of the time
@@ -42,11 +42,11 @@ SUBSYSTEM_DEF(migration)
 	On initialize, the migration system generates a large number of burrows spread across the ship
 */
 /datum/controller/subsystem/migration/Initialize()
-	. = ..()
 	for (var/i = 0; i < roundstart_burrows; i++)
 		var/area/A = random_ship_area(FALSE, FALSE, FALSE)
 		var/turf/T = A.random_space() //Lets make sure the selected area is valid
 		create_burrow(T)
+	return SS_INIT_SUCCESS
 
 
 
@@ -401,7 +401,7 @@ This proc will attempt to create a burrow against a wall, within view of the tar
 			continue
 
 		//We don't want maintshrooms to spread into places that are too bright
-		if (B.plant.type == /datum/seed/mushroom/maintshroom && T.get_lumcount() > 0.5)
+		if (istype(B, /datum/seed/mushroom/maintshroom) && T.get_lumcount() > 0.5)
 			continue
 
 		//Chance to reject it anyways to make plant spreading less predictable

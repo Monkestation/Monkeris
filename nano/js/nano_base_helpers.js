@@ -76,6 +76,35 @@ NanoBaseHelpers = function ()
 
 				return '<div unselectable="on" class="link linkActive ' + iconClass + ' ' + elementClass + '" data-href="' + NanoUtility.generateHref(parameters) + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>';
 			},
+			// Generate a Byond link but more commie
+			komulink: function( text, icon, parameters, status, elementClass, elementId) {
+
+				var iconHtml = '';
+				var iconClass = 'noIcon';
+				if (typeof icon != 'undefined' && icon)
+				{
+					iconHtml = '<div class="uiLinkPendingIcon"></div><div class="uiIcon16 icon-' + icon + '"></div>';
+					iconClass = text ? 'hasIcon' : 'onlyIcon';
+				}
+
+				if (typeof elementClass == 'undefined' || !elementClass)
+				{
+					elementClass = 'komulink';
+				}
+
+				var elementIdHtml = '';
+				if (typeof elementId != 'undefined' && elementId)
+				{
+					elementIdHtml = 'id="' + elementId + '"';
+				}
+
+				if (typeof status != 'undefined' && status)
+				{
+					return '<div unselectable="on" class="komulink ' + iconClass + ' ' + elementClass + ' ' + status + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>';
+				}
+
+				return '<div unselectable="on" class="komulink linkActive ' + iconClass + ' ' + elementClass + '" data-href="' + NanoUtility.generateHref(parameters) + '" ' + elementIdHtml + '>' + iconHtml + text + '</div>';
+			},
 			// Round a number to the nearest integer
 			round: function(number) {
 				return Math.round(number);
@@ -128,12 +157,12 @@ NanoBaseHelpers = function ()
 					return 'COULD NOT FIND ENTRY(' + type + ')';
 				var text = entry['entry_name']
 				var parameters = {"set_active_entry" : entry['entry_type']};
-				
+
 				var iconHtml = '';
 				var iconClass = 'noIcon';
 				if(entry['entry_img_path'])
 				{
-					iconHtml = '<img style= "margin-bottom:-8px" src=' + entry['entry_img_path'] + ' height=24 width=24>';
+					iconHtml = '<img style= "margin-bottom:-8px" src="' + entry['entry_img_path'] + '" height=24 width=24>';
 					iconClass = 'hasIcon';
 				}
 				if (typeof elementClass == 'undefined' || !elementClass)
@@ -196,12 +225,12 @@ NanoBaseHelpers = function ()
 				{
 					showText = '';
 				}
-				
+
 				if (typeof difClass == 'undefined' || !difClass)
 				{
 					difClass = ''
 				}
-				
+
 				if(typeof direction == 'undefined' || !direction)
 				{
 					direction = 'width'
@@ -210,9 +239,9 @@ NanoBaseHelpers = function ()
 				{
 					direction = 'height'
 				}
-				
+
 				var percentage = Math.round((value - rangeMin) / (rangeMax - rangeMin) * 100);
-				
+
 				return '<div class="displayBar' + difClass + ' ' + styleClass + '"><div class="displayBar' + difClass + 'Fill ' + styleClass + '" style="' + direction + ': ' + percentage + '%;"></div><div class="displayBar' + difClass + 'Text ' + styleClass + '">' + showText + '</div></div>';
 			},
 			// Display DNA Blocks (for the DNA Modifier UI)
@@ -270,12 +299,12 @@ NanoBaseHelpers = function ()
 				return html;
 			}
 		};
-		
+
 	return {
-		init: function () 
+		init: function ()
 		{
-			_data = $('body').data('initialData');	
-			
+			_data = $('body').data('initialData');
+
         },
         addHelpers: function ()
 		{
@@ -289,11 +318,11 @@ NanoBaseHelpers = function ()
 				{
 					NanoTemplate.removeHelper(helperKey);
 				}
-			}            
+			}
         }
 	};
 } ();
- 
+
 
 
 
