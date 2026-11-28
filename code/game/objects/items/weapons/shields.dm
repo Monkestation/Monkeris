@@ -241,10 +241,31 @@
 	var/cooldown = 0 //shield bash cooldown. based on world.time
 	var/picked_by_human = FALSE
 	var/mob/living/carbon/human/picking_human
+	var/hunkered = FALSE
+	var/bulwark_block_chance = 85
+	COOLDOWN_DECLARE(bulwark_cooldown)
+	action_button_name = "Unique Action"
+	action_button_proc = "bulwark"
 
-/obj/item/shield/riot/handle_shield(mob/user)
-	. = ..()
-	if(.) playsound(user.loc, 'sound/weapons/shield/shieldmelee.ogg', 50, 1)
+/obj/item/shield/riot/handle_shield(mob/user, damage, atom/damage_source, mob/attacker, def_zone, attack_text)
+	var/grab_dir = get_dir(user, attacker)
+	if(hunkered && !damage_source && attacker?.a_intent == I_GRAB && !(grab_dir & reverse_direction(user.dir)) && ((grab_dir & user.dir) || prob(50)))
+		user.visible_message(span_danger("\The [user] blocks [attack_text] with \the [src]!"))
+		. = TRUE
+	else
+		. = ..()
+	if(.)
+		playsound(user.loc, 'sound/weapons/shield/shieldmelee.ogg', 50, 1)
+
+/obj/item/shield/riot/block_bullet(mob/user, obj/item/projectile/P, def_zone)
+	if(!hunkered || !(get_dir(user, P.starting) & user.dir))
+		return ..()
+	if(!prob(bulwark_block_chance))
+		return PROJECTILE_CONTINUE
+	if(P.check_penetrate(src))
+		return FALSE
+	playsound(user.loc, pick('sound/weapons/shield/bulwark_ricochet1.ogg', 'sound/weapons/shield/bulwark_ricochet2.ogg', 'sound/weapons/shield/bulwark_ricochet3.ogg', 'sound/weapons/shield/bulwark_ricochet4.ogg'), 55, 1)
+	return TRUE
 
 /obj/item/shield/riot/get_protected_area(mob/user)
 	var/list/p_area = list(BP_CHEST, BP_GROIN, BP_HEAD)
@@ -269,7 +290,81 @@
 /obj/item/shield/riot/New()
 	RegisterSignal(src, COMSIG_ITEM_PICKED, PROC_REF(is_picked))
 	RegisterSignal(src, COMSIG_ITEM_DROPPED, PROC_REF(is_dropped))
+	verbs += /obj/item/shield/riot/proc/bulwark
 	return ..()
+
+/obj/item/shield/riot/dropped(mob/user)
+	unwield(user)
+	..()
+
+/obj/item/shield/riot/unwield(mob/living/user)
+	if(hunkered)
+		hunkered = FALSE
+		slowdown_hold = initial(slowdown_hold)
+		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
+		animate(user, pixel_y = user.default_pixel_y, time = 2)
+	..()
+
+/obj/item/shield/riot/proc/on_move(mob/user)
+	SIGNAL_HANDLER
+	// feel free to add some fancy shit here in the future i'm writing this code at 2 AM and I'm not adding any more features to it
+	playsound(user.loc, pick('sound/weapons/shield/bulwark_step1.ogg', 'sound/weapons/shield/bulwark_step2.ogg', 'sound/weapons/shield/bulwark_step3.ogg', 'sound/weapons/shield/bulwark_step4.ogg'), 90, 1)
+
+/obj/item/shield/riot/proc/bulwark()
+	set name = "Unique Action"
+	set category = "Object"
+	set src in view(1)
+
+	var/mob/living/carbon/human/user = usr
+	if(!ishuman(user) || user.incapacitated() || !(src in get_both_hands(user)))
+		to_chat(user, span_warning("You can't do that."))
+		return
+	if(!COOLDOWN_FINISHED(src, bulwark_cooldown))
+		to_chat(user, span_warning("You're not ready to do that yet."))
+		return
+
+	if(hunkered)
+		COOLDOWN_START(src, bulwark_cooldown, 2.5 SECONDS)
+		var/obj/effect/effect/melee/swing/swing = new(get_turf(user))
+		swing.dir = user.dir
+		flick(user.l_hand == src ? "left_swing" : "right_swing", swing)
+		QDEL_IN(swing, 2 SECONDS)
+		var/hit = FALSE
+		for(var/mob/living/L in orange(1, user))
+			var/bash_dir = get_dir(user, L)
+			if(bash_dir & user.dir)
+				step(L, bash_dir)
+				L.set_move_cooldown(3.5)
+				hit = TRUE
+		playsound(user.loc, hit ? pick('sound/weapons/shield/shieldbash1.ogg', 'sound/weapons/shield/shieldbash2.ogg') : 'sound/weapons/shield/shieldbashmiss.ogg', 90, 1)
+		playsound(user.loc, 'sound/weapons/shield/bulwark_out.ogg', 90, 1)
+		user.visible_message(span_warning("[user] swings \the [src] in a wide arc and stands up!"))
+		unwield(user)
+		user.stop_blocking()
+		return
+
+	if(user.get_active_held_item() != src)
+		user.swap_hand()
+	wield(user)
+	if(!wielded)
+		return
+	COOLDOWN_START(src, bulwark_cooldown, 2.5 SECONDS)
+	hunkered = TRUE
+	slowdown_hold += 24.5
+	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_move))
+	user.start_blocking()
+	animate(user, pixel_y = user.default_pixel_y - 6, time = 2)
+	playsound(user.loc, pick('sound/weapons/shield/bulwark_in1.ogg', 'sound/weapons/shield/bulwark_in2.ogg'), 90, 1)
+	user.visible_message(span_warning("[user] hunkers down behind \the [src]!"))
+
+/mob/living/carbon/human/CanPass(atom/movable/mover, turf/target, height=0, air_group=0)
+	var/obj/item/projectile/P = mover
+	if(!isliving(mover) && (!istype(P) || P.original == src || !(get_dir(src, P.starting) & reverse_direction(dir))))
+		return ..()
+	var/obj/item/shield/riot/S = locate() in get_both_hands(src)
+	if(!S?.hunkered)
+		return ..()
+	return istype(P)
 
 /obj/item/shield/riot/proc/is_picked()
 	SIGNAL_HANDLER
@@ -338,6 +433,7 @@
 	blocking_multiplier = 3
 	shield_integrity = 230
 	slowdown_hold = 1
+	bulwark_block_chance = 65
 
 /obj/item/shield/riot/dozershield/attackby(obj/item/W as obj, mob/user as mob)
 	if(istype(W, /obj/item/tool/hammer) || istype(W, /obj/item/tool/sword))
@@ -466,6 +562,7 @@
 	//poorer than other riot shields but low stat requirements
 	base_block_chance = 23
 	shield_difficulty = 10
+	bulwark_block_chance = 30
 
 /obj/item/shield/riot/tray/get_protected_area(mob/user)
 	var/list/p_area = list(BP_CHEST, BP_HEAD, BP_L_ARM, BP_R_ARM, BP_GROIN)
